@@ -1,15 +1,17 @@
 # 科研绘图模式 · 技能来源与整合口径
 
-本预设整合 **16 个科研绘图 Skill**，分两批：
+本预设整合 **17 个科研绘图 Skill**：16 个来自上游（分两批），1 个为本项目原创（v1.1.0 新增）。
 
 - **A 组（10 个）**：用户给出的原文清单 —— 知乎「本周科研绘图 Skill 热门排行榜 Top 10」里
   列出的 10 个项目地址。
 - **B 组（6 个）**：上一轮"原文不可达、按 GitHub Star 热度独立重建"时已经整合进来、
   按要求**保留不替换**的 6 个项目。
+- **C 组（1 个，v1.1.0 新增）**：本项目原创的 `figarchitect` —— 受 FigArchitect
+  （arXiv:2612.16979）公开方法论启发、清洁室重写的原生可编辑科研图工作流，不复制上游代码。
 
-每个项目对应一个技能目录 `skills/<目录名>/`，正文、脚本、参考文档与素材**取自上游原样**，
+上游项目对应一个技能目录 `skills/<目录名>/`，正文、脚本、参考文档与素材**取自上游原样**，
 只规范化了 `SKILL.md` 的 YAML frontmatter 并在正文开头加了一行来源标注。每个技能目录内还有
-一份 `SOURCE.md`，以及上游的 LICENSE（若上游提供）。
+一份 `SOURCE.md`，以及上游的 LICENSE（若上游提供）。原创的 `figarchitect` 见「二·五」。
 
 Star 数采集于 **2026-10-15**（GitHub 仓库页内嵌 JSON），会随时间变化。
 
@@ -70,6 +72,32 @@ Star 数采集于 **2026-10-15**（GitHub 仓库页内嵌 JSON），会随时间
 
 ---
 
+## 二·五、C 组：本项目原创的 1 个技能（v1.1.0，2026-12-25）
+
+| 技能目录 | 来源 | 许可 | 借鉴对象 |
+|---------|------|------|---------|
+| `figarchitect` | 本项目原创（清洁室实现，未复制上游代码/资产） | MIT（同根 `LICENSE`） | [FigArchitect 论文](https://arxiv.org/abs/2612.16979) / [SGYSY/FigArchitect](https://github.com/SGYSY/FigArchitect)（**上游无 LICENSE 文件**，论文 CC BY 4.0） |
+
+- **为什么原创而不是照搬**：上游 `SGYSY/FigArchitect` 仓库没有提供任何许可证（GitHub API
+  `license: null`，`/license` 返回 404），其运行还需要 Python 3.11 + Node 22 + npm 依赖 +
+  外部 LLM/图像模型网关与 API key；本机无生图/模型 API 通道，因此只吸收它公开的方法论。
+- **吸收了 FigArchitect 的什么**：
+  - 分层图契约：把写作/阅读需求（claim、regions、components、relations、阅读顺序、
+    required/forbidden labels、verified numbers）作为**一等对象**，并检查成图对契约的覆盖；
+  - 持久化场景对象（本实现为 `fig-scene/v1` JSON）：文字（`<text>`）、形状、连接器、符号
+    与图片都是可单独编辑的原生图元，**不生成整图、不做栅格转矢量**；
+  - 当前场景 + 渲染预览 + 诊断报告的**补丁式修订**：按 element id 的 `patch_ops`
+    （add / replace / set / remove）迭代，而不是每轮整图重画；
+  - 以"当前状态驱动"的检查器（几何、可读性、契约覆盖、数据溯源、可编辑性）与停止条件。
+- **没有照搬的部分**：上游的模型规划/调用栈、图像生成/资产检索工具、Sketch/Render 双通道、
+  benchmark 与实验结果；本技能不调用任何 LLM，由当前会话的 agent 充当规划与修订决策者。
+- **上游论文数字的使用**：`templates/demo_build.py` 示例图里的 +11.7% / +14.1% 为论文摘要
+  报告值，仅作 smoke 示例并标注 `data_source: arXiv:2612.16979`，不代表本实现的性能。
+- **版本信息**：技能 `SOURCE.md` 明确写了 `sci-figure-preset v1.1.0 · 技能版本 1.0.0
+  （2026-12-25）`；仓库 Release 为 `v1.1.0`，对应本文件同一次提交。
+
+---
+
 ## 三、整合口径：具体改了什么
 
 1. **frontmatter 规范化** —— DSH 的技能加载器只识别 `name`（必须 kebab-case）、`description`
@@ -85,9 +113,8 @@ Star 数采集于 **2026-10-15**（GitHub 仓库页内嵌 JSON），会随时间
    - zLanqing 的目录名 `scientific-toolkit-skill` 规范为 `scientific-toolkit`（技能名同改）。
    - HughYau 的技能名保留上游的 `figure-composer`，技能目录取 `academicforge-figures`
      以便看出项目来源。
-5. **唯一一个由整合方撰写正文的技能**：`academic-paper-figures`。上游仓库没有独立的绘图技能
-   （它的绘图能力藏在 `academic-paper` 这个论文流水线技能的 agent 定义里），因此该技能由一个
-   中文路由正文 + 三份**原样保留**的上游文档组成（`references/`）。
+5. **由整合方撰写正文的技能**：`academic-paper-figures`（上游没有独立绘图技能，由中文路由
+   正文 + 三份**原样保留**的上游文档组成），以及 v1.1.0 完全原创的 `figarchitect`（见「二·五」）。
 6. **素材取舍**：
    - 保留：`nature-figure` 的 chart-atlas 选图图集、`paper-framework-studio` 的矢量素材库
      （3976 个 SVG）、`mathmodel-figure-templates` 的 11 张预览图、`academic-figure-skill` 的
@@ -125,6 +152,16 @@ Star 数采集于 **2026-10-15**（GitHub 仓库页内嵌 JSON），会随时间
   `mathmodel-figure-templates` 的泰勒图模板仍能渲染出 PNG/PDF/SVG，
   `nature-figure/scripts/nature_figure_backend.py` 可运行，
   `paper-framework-studio` 的 `figure_studio_core` 包可正常 import。
+
+### v1.1.0 实测（2026-12-25）
+
+- 技能数 16 → **17**，新增 `figarchitect`（19 个文件 / 约 176 KB）。
+- `figarchitect.py smoke --out <tmp>`：`ok=True errors=0 warnings=0`，产出
+  `final.svg`（20 个 `<text>` 原生文本）、`final.pdf`（504×229.92 pt，可提取文字）、
+  `final.png`（2100×958 px @ 300 dpi），已用 `read_image` 目视复核。
+- `figarchitect.py new` → `build_figure.py` → `check`：`ok=True`；`patch` 按 element id
+  修改/新增元素并升 revision，复渲通过。
+- 产物目录 `_smoke_fa`、`_smoke_fa_new` 已清理，不随仓库分发。
 
 ---
 

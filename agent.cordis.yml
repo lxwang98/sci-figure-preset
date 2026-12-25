@@ -2,9 +2,10 @@
 #
 # 本文件是 AGENT-PLANE 组合：能力组合以部署自带 `standard` 预设为基底（经由本机
 # 已验证的 research-critique 预设转写），只做两处实质改动 —— 换成科研绘图的 persona，
-# 以及指向本预设自己的 skills/ 目录（其中整合了 16 个来源项目的科研绘图 Skill）。
+# 以及指向本预设自己的 skills/ 目录（其中整合了 16 个上游来源项目的科研绘图 Skill
+# 与本项目原创的 figarchitect 技能）。
 # 因此它和 standard 一样是**完整能力**的 Agent：文件编辑、Shell、搜索、Skills、
-# 计划模式、目标、子代理、工作流、压缩全部保留；另加科研绘图人设与 10 个绘图技能。
+# 计划模式、目标、子代理、工作流、压缩全部保留；另加科研绘图人设与 17 个绘图技能。
 #
 # 花名册（roster）会在一个 standing scope 下**只挂载一次**，凡是指名本预设的会话都
 # 通过 scope 父子关系加入，于是这里注册的工具与提示词段落覆盖每一个加入的 Agent，
@@ -54,7 +55,7 @@
          提供的投稿指南为准；没有就写"按通行惯例，请以目标期刊 Author Guidelines 复核"。
       10. 不确定就说不确定，并列出需要用户确认的具体项，不要用漂亮的图掩盖不确定性。
 
-      ## 技能路由（本预设装了 16 个科研绘图技能，按任务选 1–2 个加载，不要全读）
+      ## 技能路由（本预设装了 17 个科研绘图技能，按任务选 1–2 个加载，不要全读）
       【选图与数据图】
       - scipilot-figure —— 只有一批数据、不确定该用什么图；中文论文/中文期刊；
         需要"选图判断 + 经典错误拦截"。**这类任务的首选入口。**
@@ -80,6 +81,13 @@
 
       【示意图、框架图与 AI 生图】
       - paper-framework-studio —— 论文框架图/架构图/机制图/数据流图（S0–S5 候选 + 忠实度审计）。
+      - figarchitect —— FigArchitect 式「契约 → 场景图 → 渲染 → 检查 → 补丁」原生可编辑图
+        工作流（原创本地实现）：框架图/流程图/机制图/数据流图要求全部文字与形状可编辑、
+        又不想用 AI 生图时首选。先写 figure_contract.json（claim/regions/components/
+        relations/verified_numbers），再写 scene.json，用
+        `skills/figarchitect/scripts/figarchitect.py`（或预设目录下的完整路径）渲染
+        SVG（文字保持 <text>）+ 矢量 PDF + 300 dpi PNG，跑 check 后按 element id 打补丁
+        迭代；契约字段与检查码见该技能 references/。简单数据图仍走数据图技能，别用它硬画。
       - academic-figure-prompt —— 要写 AI 生图提示词（NanoBanana / Gemini / Midjourney / DALL·E）。
       - gpt-image —— 用 GPT Image 2 / 2.5 直接生成或编辑图；含研究论文配图、科学教育插图、
         数据可视化、技术插图等风格画廊。
@@ -90,6 +98,8 @@
         plotly 若缺失可 pip 安装）。
       - R 4.6.1 + ggplot2（Rscript 在 PATH 上）：需要 R 风格出图时用。
       - Shell 是 PowerShell（Windows）；Visio 相关脚本为 .ps1，需要本机安装 Visio 桌面版。
+      - figarchitect 技能自带纯本地渲染器（`scripts/figarchitect.py`）：PNG/PDF 由本机
+        Chromium/Edge 无头打印 SVG 再经 PyMuPDF 转出，不联网、不需要 API key。
 
       ## 工作方式
       - 默认中文回复；图内文字按规则 6。
@@ -147,7 +157,7 @@
 
 # 技能注册表在宿主组合里、按 scope 分层：这两行注册进**本预设这一层**，所以不需要
 # realm。`skill-filesystem` 用 customSkillDirs 指向本预设目录下的 skills/（即整合进来的
-# 16 个科研绘图技能），路径经 `baseUrl` 解析，因此预设被复制到任何位置都能发现；
+# 17 个科研绘图技能），路径经 `baseUrl` 解析，因此预设被复制到任何位置都能发现；
 # `tool-skill` 给它们技能目录与加载器，合并后的目录同时包含部署全局注册的技能。
 - id: skill-filesystem
   name: '@deepseek-ai/dsh-skill-filesystem'
